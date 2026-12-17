@@ -1,3 +1,47 @@
+<?php
+require __DIR__ . '/includes/db.php';
+
+// 185 → "3 min 05" ; 21360 → "5 h 56"
+function formaterDuree(int $secondes): string
+{
+    if ($secondes >= 3600) {
+        return floor($secondes / 3600) . ' h ' . str_pad(floor(($secondes % 3600) / 60), 2, '0', STR_PAD_LEFT);
+    }
+    return floor($secondes / 60) . ' min ' . str_pad($secondes % 60, 2, '0', STR_PAD_LEFT);
+}
+
+// 2300 → "2 300"
+function formaterNombre(int $nombre): string
+{
+    return number_format($nombre, 0, ',', ' ');
+}
+
+// Valeurs par défaut si la base ne répond pas
+$stats = ['nb_parties' => 0, 'duree_moyenne' => 0, 'meilleur_score' => 0, 'duree_totale' => 0];
+$top10 = [];
+
+try {
+    $stats = db()->query(
+        'SELECT COUNT(*)                       AS nb_parties,
+                COALESCE(AVG(duree_secondes), 0) AS duree_moyenne,
+                COALESCE(MAX(score), 0)          AS meilleur_score,
+                COALESCE(SUM(duree_secondes), 0) AS duree_totale
+         FROM parties'
+    )->fetch();
+    // AVG renvoie un décimal ("182.3333") : on arrondit tout en entiers
+    $stats = array_map(fn($valeur) => (int) round((float) $valeur), $stats);
+
+    $top10 = db()->query(
+        'SELECT s.pseudo, s.score, p.duree_secondes
+         FROM scores s
+         LEFT JOIN parties p ON p.id = s.partie_id
+         ORDER BY s.score DESC, s.cree_le ASC
+         LIMIT 10'
+    )->fetchAll();
+} catch (PDOException $e) {
+    // Base inaccessible : la page s'affiche quand même, sans les chiffres
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -21,9 +65,9 @@
       <a href="#maison">La maison</a>
       <a href="#personnages">Personnages</a>
       <a href="#captures">Captures</a>
-      <a href="#journal">Journal</a>
+      <a href="#classement">Classement</a>
     </nav>
-    <a href="#journal" class="btn btn--contour nav__cta">Suivre le projet</a>
+    <a href="#classement" class="btn btn--contour nav__cta">Voir le classement</a>
     <button class="nav__burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
       <span></span><span></span>
     </button>
@@ -144,47 +188,55 @@
       </div>
     </section>
 
-    <!-- JOURNAL -->
-    <section class="journal" id="journal">
+    <!-- CLASSEMENT -->
+    <section class="classement" id="classement">
       <div class="container">
         <header class="section-head">
           <div>
-            <p class="meta meta--bleu reveal">Journal de dev</p>
-            <h2 class="display reveal">Le journal</h2>
+            <p class="meta meta--bleu reveal">Classement de la borne</p>
+            <h2 class="display reveal">Top 10</h2>
           </div>
-          <a href="#journal" class="meta meta--clair reveal">Tous les articles →</a>
+          <p class="meta reveal">Mis à jour après chaque partie</p>
         </header>
-        <div class="journal__grid">
-          <article class="une reveal">
-            <a href="#journal" class="une__img img-poursuite" aria-label="Lire : La poursuite est jouable"></a>
-            <p class="meta meta--bleu">12 déc. 2026 · Devlog #4</p>
-            <h3 class="display display--md"><a href="#journal">La poursuite est jouable</a></h3>
-            <p class="body body--muted">140 BPM, des obstacles calés sur les temps forts et une porte éclairée à ne pas rater. On vous raconte comment on a construit la dernière phase du jeu.</p>
-          </article>
-          <ul class="articles">
-            <li class="article reveal">
-              <a href="#journal" class="article__img img-cuisine" aria-hidden="true" tabindex="-1"></a>
-              <div>
-                <p class="meta">2 déc. 2026 · DA</p>
-                <h3 class="display display--sm"><a href="#journal">Une couleur par pièce</a></h3>
-              </div>
-            </li>
-            <li class="article reveal">
-              <a href="#journal" class="article__img img-bain" aria-hidden="true" tabindex="-1"></a>
-              <div>
-                <p class="meta">24 nov. 2026 · Tests</p>
-                <h3 class="display display--sm"><a href="#journal">Premiers retours sur la borne</a></h3>
-              </div>
-            </li>
-            <li class="article reveal">
-              <a href="#journal" class="article__img img-tueur" aria-hidden="true" tabindex="-1"></a>
-              <div>
-                <p class="meta">15 nov. 2026 · Personnages</p>
-                <h3 class="display display--sm"><a href="#journal">Dessiner une ombre qui fait peur</a></h3>
-              </div>
-            </li>
-          </ul>
+
+        <div class="stats">
+          <div class="stat reveal">
+            <span class="stat__valeur"><?= formaterNombre($stats['nb_parties']) ?></span>
+            <span class="meta">Parties jouées</span>
+          </div>
+          <div class="stat reveal">
+            <span class="stat__valeur"><?= formaterDuree($stats['duree_moyenne']) ?></span>
+            <span class="meta">Durée moyenne</span>
+          </div>
+          <div class="stat reveal">
+            <span class="stat__valeur stat__valeur--jaune"><?= formaterNombre($stats['meilleur_score']) ?></span>
+            <span class="meta">Meilleur score</span>
+          </div>
+          <div class="stat reveal">
+            <span class="stat__valeur"><?= formaterDuree($stats['duree_totale']) ?></span>
+            <span class="meta">Passées dans la maison</span>
+          </div>
         </div>
+
+        <?php if (empty($top10)): ?>
+          <p class="quote classement__vide reveal">Personne n’a encore survécu. Sois le premier.</p>
+        <?php else: ?>
+          <div class="tableau__entete meta" aria-hidden="true">
+            <span>#</span><span>Pseudo</span><span>Survie</span><span>Score</span>
+          </div>
+          <ol class="tableau">
+            <?php foreach ($top10 as $i => $ligne): ?>
+              <li class="tableau__ligne reveal<?= $i === 0 ? ' tableau__ligne--premier' : '' ?><?= $i >= 3 ? ' tableau__ligne--attenue' : '' ?>">
+                <span class="tableau__rang"><?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></span>
+                <span class="tableau__pseudo"><?= htmlspecialchars($ligne['pseudo']) ?></span>
+                <span class="meta tableau__survie">
+                  <?= $ligne['duree_secondes'] !== null ? formaterDuree($ligne['duree_secondes']) : '—' ?>
+                </span>
+                <span class="tableau__score"><?= formaterNombre($ligne['score']) ?></span>
+              </li>
+            <?php endforeach; ?>
+          </ol>
+        <?php endif; ?>
       </div>
     </section>
 
@@ -232,7 +284,7 @@
   <footer class="footer container">
     <div class="footer__cols">
       <div><p class="meta meta--bleu">Le jeu</p><a href="#trailer">Trailer</a><a href="#maison">La maison</a><a href="#personnages">Personnages</a><a href="#captures">Captures</a></div>
-      <div><p class="meta meta--bleu">Le projet</p><a href="#journal">Journal de dev</a><a href="#">Page Kickstarter</a><a href="#">Presskit</a></div>
+      <div><p class="meta meta--bleu">Le projet</p><a href="#">Page Kickstarter</a><a href="#">Presskit</a></div>
       <div><p class="meta meta--bleu">L’équipe</p><span>Shéra</span><span>Houroiti</span><span>Thaïs</span><span>Myriam</span><span>Simon</span></div>
       <div><p class="meta meta--bleu">Suivre</p><a href="#">Instagram</a><a href="#">YouTube</a><a href="#">Contact</a></div>
     </div>
