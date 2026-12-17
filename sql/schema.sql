@@ -7,7 +7,6 @@ CREATE TABLE parties (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   score INT UNSIGNED NOT NULL DEFAULT 0,
   duree_secondes INT UNSIGNED NOT NULL,
-  nb_joueurs TINYINT UNSIGNED NOT NULL DEFAULT 1,
   jouee_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -30,9 +29,7 @@ CREATE TABLE reglages (
 );
 
 INSERT INTO reglages (cle, valeur) VALUES
-  ('difficulte', '2'),
-  ('bpm', '120'),
-  ('vies', '3');
+  ('difficulte', '2');
 
 -- Les comptes du back-office
 CREATE TABLE admins (

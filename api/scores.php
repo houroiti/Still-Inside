@@ -41,12 +41,10 @@ $score = filter_var($donnees['score'] ?? null, FILTER_VALIDATE_INT,
     ['options' => ['min_range' => 0]]);
 $duree = filter_var($donnees['duree_secondes'] ?? null, FILTER_VALIDATE_INT,
     ['options' => ['min_range' => 0, 'max_range' => 3600]]);
-$nbJoueurs = filter_var($donnees['nb_joueurs'] ?? 1, FILTER_VALIDATE_INT,
-    ['options' => ['min_range' => 1, 'max_range' => 2]]);
 
-if ($score === false || $duree === false || $nbJoueurs === false) {
-    repondre(422, ['erreur' => 'score, duree_secondes ou nb_joueurs invalide']);
-}
+    if ($score === false || $duree === false) {
+        repondre(422, ['erreur' => 'score ou duree_secondes invalide']);
+    }
 
 $pseudo = null;
 if (!empty($donnees['pseudo'])) {
@@ -60,8 +58,8 @@ if (!empty($donnees['pseudo'])) {
 $pdo = db();
 $pdo->beginTransaction();
 
-$req = $pdo->prepare('INSERT INTO parties (score, duree_secondes, nb_joueurs) VALUES (?, ?, ?)');
-$req->execute([$score, $duree, $nbJoueurs]);
+$req = $pdo->prepare('INSERT INTO parties (score, duree_secondes) VALUES (?, ?)');
+$req->execute([$score, $duree]);
 $partieId = (int) $pdo->lastInsertId();
 
 if ($pseudo !== null) {
