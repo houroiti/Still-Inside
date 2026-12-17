@@ -18,6 +18,7 @@ api/            l'API appelée par le jeu (réponses en JSON)
 admin/          le back-office
 includes/       connexion à la base et configuration (non accessible depuis le navigateur)
 sql/            le schéma de la base de données
+scripts/        scripts à lancer dans le terminal (non accessible depuis le navigateur)
 ```
 
 ## Installation en local
@@ -27,13 +28,24 @@ sql/            le schéma de la base de données
 3. Copier `includes/config.exemple.php` en `includes/config.php` et renseigner les identifiants
 4. Ouvrir http://localhost:8888/Still-Inside/
 
+## Back-office
+
+Accessible sur `admin/` : réglage de la difficulté du jeu, modération des avis, suppression de scores.
+
+Pas de page d'inscription : un compte se crée (ou change de mot de passe) dans le terminal, depuis la racine du projet :
+
+```bash
+php scripts/creer_admin.php identifiant
+```
+
 ## API utilisée par le jeu
 
 | Méthode | Route | Rôle |
 |---|---|---|
 | `POST` | `api/scores.php` | Enregistre une partie (score, durée, pseudo). En-tête `X-Api-Key` obligatoire |
 | `GET` | `api/scores.php` | Renvoie le classement |
-| `GET` | `api/config.php` | Renvoie les réglages du jeu (difficulté) |
+| `GET` | `api/config.php` | Renvoie les réglages du jeu : `difficulte` (1 = facile, 2 = normal, 3 = difficile) |
+| `POST` | `api/avis.php` | Enregistre un avis du formulaire du site (publié après validation dans le back-office) |
 
 ## Trailer
 

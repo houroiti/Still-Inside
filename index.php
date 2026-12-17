@@ -1,28 +1,11 @@
 <?php
 require __DIR__ . '/includes/db.php';
-
-// 185 → "3 min 05" ; 21360 → "5 h 56"
-function formaterDuree(int $secondes): string
-{
-    if ($secondes >= 3600) {
-        return floor($secondes / 3600) . ' h ' . str_pad(floor(($secondes % 3600) / 60), 2, '0', STR_PAD_LEFT);
-    }
-    return floor($secondes / 60) . ' min ' . str_pad($secondes % 60, 2, '0', STR_PAD_LEFT);
-}
-
-// 2300 → "2 300"
-function formaterNombre(int $nombre): string
-{
-    return number_format($nombre, 0, ',', ' ');
-}
+require __DIR__ . '/includes/fonctions.php';
 
 // Valeurs par défaut si la base ne répond pas
 $stats = ['nb_parties' => 0, 'duree_moyenne' => 0, 'meilleur_score' => 0, 'duree_totale' => 0];
 $top10 = [];
 $avis = [];
-
-// Libellé affiché sous chaque avis selon le profil choisi dans le formulaire
-$profils = ['joueur' => 'joueur', 'testeur' => 'testeur borne', 'etudiant' => 'étudiant MMI'];
 
 try {
     $stats = db()->query(
@@ -269,7 +252,7 @@ try {
               </p>
               <blockquote class="quote">« <?= htmlspecialchars($un_avis['message']) ?> »</blockquote>
               <figcaption class="meta">
-                <?= htmlspecialchars($un_avis['prenom']) ?> — <?= $profils[$un_avis['profil']] ?>
+                <?= htmlspecialchars($un_avis['prenom']) ?> — <?= PROFILS[$un_avis['profil']] ?>
               </figcaption>
             </figure>
           <?php endforeach; ?>

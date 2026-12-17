@@ -1,0 +1,83 @@
+/* =========================================================
+   Back-office — s'appuie sur les variables et polices de ../css/style.css
+   ========================================================= */
+.admin { font-size: 16px; }
+.admin code { font-size: 14px; color: var(--bleu-clair); }
+
+/* Barre du haut */
+.admin-barre {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 16px var(--pad); border-bottom: 1px solid var(--ligne); background: var(--noir);
+}
+.admin-barre__logo { font-family: var(--f-titre); font-size: 24px; display: flex; align-items: baseline; gap: 12px; }
+.admin-barre__actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+
+.admin-contenu { max-width: 960px; margin: 0 auto; padding: 48px var(--pad) 96px; display: flex; flex-direction: column; gap: 24px; }
+
+/* Cartes */
+.admin-carte { background: var(--surface); border: 1px solid var(--ligne); border-radius: 4px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.admin-carte__titre { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.admin-aide { font-size: 14px; color: var(--texte-2); }
+
+/* Messages */
+.admin-flash { border-left: 3px solid var(--cuisine); background: rgba(125, 143, 60, .12); padding: 14px 18px; }
+.admin-erreur { color: #F09595; font-size: 15px; }
+
+/* Boutons */
+.admin-bouton {
+  font-family: var(--f-meta); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase;
+  border: 1px solid rgba(237, 232, 224, .35); border-radius: 3px; padding: 8px 14px; white-space: nowrap;
+  transition: background-color .2s ease;
+}
+.admin-bouton:hover { background: rgba(237, 232, 224, .08); }
+.admin-bouton--vert { border-color: var(--cuisine); color: #C0DD97; }
+.admin-bouton--vert:hover { background: rgba(125, 143, 60, .2); }
+.admin-bouton--rouge { border-color: var(--poursuite); color: #F09595; }
+.admin-bouton--rouge:hover { background: rgba(179, 38, 30, .2); }
+
+/* Difficulté : 3 boutons collés */
+.niveaux { display: flex; }
+.niveaux__choix {
+  flex: 1; padding: 14px 0; border: 1px solid var(--ligne); margin-left: -1px;
+  font-family: var(--f-meta); font-weight: 600; font-size: 17px; letter-spacing: .1em; text-transform: uppercase; color: var(--texte-2);
+  transition: background-color .2s ease, color .2s ease;
+}
+.niveaux__choix:first-of-type { border-radius: 3px 0 0 3px; margin-left: 0; }
+.niveaux__choix:last-of-type { border-radius: 0 3px 3px 0; }
+.niveaux__choix:hover { color: var(--texte); background: rgba(237, 232, 224, .06); }
+.niveaux__choix.is-actif { background: var(--texte); color: var(--noir); border-color: var(--texte); }
+
+/* Avis */
+.admin-avis { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 0; border-top: 1px solid var(--ligne); }
+.admin-avis > div:first-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.admin-avis__note { color: var(--jaune); letter-spacing: .1em; }
+.admin-avis__message { font-size: 22px; overflow-wrap: anywhere; }
+.admin-avis__actions { display: flex; gap: 8px; flex-shrink: 0; }
+.admin-publies { border-top: 1px solid var(--ligne); padding-top: 14px; }
+.admin-publies summary { cursor: pointer; }
+.admin-publies[open] summary { margin-bottom: 4px; }
+
+/* Scores */
+.admin-score { display: grid; grid-template-columns: 70px 1fr 100px auto; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--ligne); }
+.admin-score__pseudo { font-family: var(--f-titre); font-size: 22px; }
+.admin-score__points { font-family: var(--f-display); font-size: 22px; text-align: right; }
+
+/* Connexion */
+.admin--login main { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login { width: min(420px, 100%); gap: 18px; }
+.login__logo { font-family: var(--f-titre); font-size: 28px; }
+.login .btn { justify-content: center; margin-top: 6px; }
+.login__retour { text-align: center; }
+.admin-champ { display: flex; flex-direction: column; gap: 8px; }
+.admin-champ input {
+  width: 100%; background: var(--noir); color: var(--texte); border: 1px solid var(--ligne); border-radius: 3px;
+  padding: 12px 14px; font: inherit; font-size: 16px;
+}
+.admin-champ input:focus { outline: none; border-color: var(--bleu-clair); }
+
+@media (max-width: 640px) {
+  .admin-carte { padding: 22px 18px; }
+  .admin-avis { flex-direction: column; align-items: flex-start; }
+  .admin-score { grid-template-columns: 60px 1fr auto; }
+  .admin-score .meta { display: none; }
+}
