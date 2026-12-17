@@ -19,6 +19,10 @@ function formaterNombre(int $nombre): string
 // Valeurs par défaut si la base ne répond pas
 $stats = ['nb_parties' => 0, 'duree_moyenne' => 0, 'meilleur_score' => 0, 'duree_totale' => 0];
 $top10 = [];
+$avis = [];
+
+// Libellé affiché sous chaque avis selon le profil choisi dans le formulaire
+$profils = ['joueur' => 'joueur', 'testeur' => 'testeur borne', 'etudiant' => 'étudiant MMI'];
 
 try {
     $stats = db()->query(
@@ -37,6 +41,14 @@ try {
          LEFT JOIN parties p ON p.id = s.partie_id
          ORDER BY s.score DESC, s.cree_le ASC
          LIMIT 10'
+    )->fetchAll();
+
+    // Les 3 derniers avis validés dans le back-office
+    $avis = db()->query(
+        "SELECT prenom, profil, note, message FROM avis
+         WHERE statut = 'valide'
+         ORDER BY cree_le DESC, id DESC
+         LIMIT 3"
     )->fetchAll();
 } catch (PDOException $e) {
     // Base inaccessible : la page s'affiche quand même, sans les chiffres
@@ -88,10 +100,7 @@ try {
             <a href="#maison" class="btn btn--contour">Découvrir le jeu</a>
           </div>
         </div>
-        <div class="hero__infos">
-          <p class="meta">Rythme · Horreur · 1 joueur</p>
-          <a href="#trailer" class="meta meta--clair">Défiler ↓</a>
-        </div>
+
       </div>
     </section>
 
@@ -247,25 +256,25 @@ try {
           <p class="meta meta--bleu reveal">Ils ont testé</p>
           <h2 class="display reveal">Ils y ont survécu</h2>
         </div>
-        <a href="#avis" class="btn btn--contour reveal">Laisser un avis</a>
+        <button class="btn btn--contour reveal" data-avis>Laisser un avis</button>
       </header>
-      <div class="citations">
-        <figure class="citation reveal">
-          <p class="citation__note" aria-label="4 étoiles sur 5">★★★★☆</p>
-          <blockquote class="quote">« J’ai lâché le joystick quand la porte a claqué. »</blockquote>
-          <figcaption class="meta">Lucas — testeur borne</figcaption>
-        </figure>
-        <figure class="citation reveal">
-          <p class="citation__note" aria-label="5 étoiles sur 5">★★★★★</p>
-          <blockquote class="quote">« Un savon qui couine à contretemps. Génial et stressant. »</blockquote>
-          <figcaption class="meta">Inès — BUT MMI</figcaption>
-        </figure>
-        <figure class="citation reveal">
-          <p class="citation__note" aria-label="4 étoiles sur 5">★★★★☆</p>
-          <blockquote class="quote">« La poursuite à 140 BPM, c’est trop intense. »</blockquote>
-          <figcaption class="meta">Nathan — joueur</figcaption>
-        </figure>
-      </div>
+      <?php if (empty($avis)): ?>
+        <p class="quote classement__vide reveal">Aucun avis pour l’instant. Sois le premier à raconter.</p>
+      <?php else: ?>
+        <div class="citations">
+          <?php foreach ($avis as $un_avis): ?>
+            <figure class="citation reveal">
+              <p class="citation__note" aria-label="<?= (int) $un_avis['note'] ?> étoiles sur 5">
+                <?= str_repeat('★', $un_avis['note']) . str_repeat('☆', 5 - $un_avis['note']) ?>
+              </p>
+              <blockquote class="quote">« <?= htmlspecialchars($un_avis['message']) ?> »</blockquote>
+              <figcaption class="meta">
+                <?= htmlspecialchars($un_avis['prenom']) ?> — <?= $profils[$un_avis['profil']] ?>
+              </figcaption>
+            </figure>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
     </section>
 
     <!-- APPEL FINAL -->
@@ -295,7 +304,59 @@ try {
     </div>
   </footer>
 
-  <!-- MODALE TRAILER / LIGHTBOX -->
+  <!-- FORMULAIRE D'AVIS (copié dans la modale par js/main.js) -->
+  <template id="tpl-avis">
+    <form class="form-avis" novalidate>
+      <p class="meta meta--bleu">Tu en es sorti vivant ?</p>
+      <h2 class="display display--md">Laisser un avis</h2>
+
+      <div class="form-avis__ligne">
+        <label class="form-avis__champ">
+          <span class="meta">Prénom</span>
+          <input type="text" name="prenom" maxlength="30" autocomplete="given-name" required>
+        </label>
+        <label class="form-avis__champ">
+          <span class="meta">Tu es…</span>
+          <select name="profil" required>
+            <option value="joueur">Joueur</option>
+            <option value="testeur">Testeur borne</option>
+            <option value="etudiant">Étudiant MMI</option>
+          </select>
+        </label>
+      </div>
+
+      <fieldset class="form-avis__champ form-avis__note">
+        <legend class="meta">Ta note</legend>
+        <div class="etoiles">
+          <?php for ($n = 1; $n <= 5; $n++): ?>
+            <label>
+              <input type="radio" name="note" value="<?= $n ?>" required>
+              <span aria-hidden="true">★</span>
+              <span class="sr-only"><?= $n ?> étoile<?= $n > 1 ? 's' : '' ?></span>
+            </label>
+          <?php endfor; ?>
+        </div>
+      </fieldset>
+
+      <label class="form-avis__champ">
+        <span class="meta">Ton avis</span>
+        <textarea name="message" maxlength="200" rows="3" required></textarea>
+        <span class="meta form-avis__compteur" aria-live="polite">0 / 200</span>
+      </label>
+
+      <!-- Pot de miel : caché aux visiteurs, seuls les robots le remplissent -->
+      <input type="text" name="site_web" class="form-avis__miel" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <p class="form-avis__erreur" role="alert"></p>
+
+      <div class="form-avis__bas">
+        <p class="form-avis__info">Ton avis sera publié après validation par l’équipe.</p>
+        <button type="submit" class="btn btn--bois">Envoyer mon avis</button>
+      </div>
+    </form>
+  </template>
+
+  <!-- MODALE TRAILER / LIGHTBOX / AVIS -->
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Lecteur" hidden>
     <button class="modal__close" id="modal-close" aria-label="Fermer">✕</button>
     <div class="modal__content" id="modal-content"></div>

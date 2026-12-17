@@ -87,6 +87,76 @@
     openModal(`<img src="${btn.dataset.lightbox}" alt="${btn.getAttribute('aria-label').replace('Agrandir la ', '')}">`);
   }));
 
+  // Formulaire d’avis : copié depuis le <template> de index.php, envoyé à api/avis.php
+  const tplAvis = document.getElementById('tpl-avis');
+
+  const initFormAvis = (form) => {
+    const erreur = form.querySelector('.form-avis__erreur');
+    const message = form.elements.message;
+    const compteur = form.querySelector('.form-avis__compteur');
+    const etoiles = [...form.querySelectorAll('.etoiles label')];
+
+    // Allume les étoiles jusqu’à la note choisie (ou survolée)
+    const allumer = (note) => etoiles.forEach((label, i) => label.classList.toggle('is-on', i < note));
+    const noteChoisie = () => Number(form.elements.note.value) || 0;
+    etoiles.forEach((label, i) => {
+      label.addEventListener('mouseenter', () => allumer(i + 1));
+      label.addEventListener('mouseleave', () => allumer(noteChoisie()));
+    });
+    form.addEventListener('change', () => allumer(noteChoisie()));
+
+    message.addEventListener('input', () => { compteur.textContent = `${message.value.length} / 200`; });
+    form.addEventListener('input', () => { erreur.textContent = ''; });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const donnees = {
+        prenom: form.elements.prenom.value.trim(),
+        profil: form.elements.profil.value,
+        note: noteChoisie(),
+        message: message.value.trim(),
+        site_web: form.elements.site_web.value,
+      };
+
+      // Vérification avant l’envoi (le serveur revérifie tout de son côté)
+      if (!donnees.prenom) { erreur.textContent = 'Indique ton prénom.'; return form.elements.prenom.focus(); }
+      if (!donnees.note) { erreur.textContent = 'Choisis une note entre 1 et 5 étoiles.'; return; }
+      if (!donnees.message) { erreur.textContent = 'Écris ton avis.'; return message.focus(); }
+
+      const bouton = form.querySelector('[type="submit"]');
+      bouton.disabled = true;
+      bouton.textContent = 'Envoi…';
+
+      try {
+        const reponse = await fetch('api/avis.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(donnees),
+        });
+        const resultat = await reponse.json();
+        // Le serveur a refusé l’avis : on affiche son message (ex. « Écris ton avis… »)
+        if (!reponse.ok) throw Object.assign(new Error(resultat.erreur), { duServeur: true });
+
+        form.innerHTML = '<p class="meta meta--bleu">Avis envoyé</p>'
+          + '<h2 class="display display--md">Merci !</h2>'
+          + '<p class="quote form-avis__merci">Ton avis sera publié après validation par l’équipe.</p>';
+      } catch (err) {
+        erreur.textContent = err.duServeur && err.message
+          ? err.message
+          : 'L’envoi a échoué. Réessaie dans un instant.';
+        bouton.disabled = false;
+        bouton.textContent = 'Envoyer mon avis';
+      }
+    });
+  };
+
+  document.querySelectorAll('[data-avis]').forEach((btn) => btn.addEventListener('click', () => {
+    openModal(tplAvis.innerHTML);
+    const form = content.querySelector('.form-avis');
+    initFormAvis(form);
+    form.elements.prenom.focus();
+  }));
+
   closeBtn.addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', (e) => {

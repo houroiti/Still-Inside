@@ -240,11 +240,43 @@ ul { list-style: none; }
 .footer__legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 24px; border-top: 1px solid var(--ligne); }
 
 /* ---------- Modale ---------- */
-.modal { position: fixed; inset: 0; z-index: 200; background: rgba(5,5,6,.94); display: grid; place-items: center; padding: 40px; }
+.modal { position: fixed; inset: 0; z-index: 200; background: rgba(5,5,6,.94); display: grid; place-items: center; padding: 40px; overflow-y: auto; }
 .modal[hidden] { display: none; }
 .modal__close { position: absolute; top: 24px; right: 32px; font-size: 28px; color: var(--texte); }
 .modal__content { width: min(1280px, 100%); }
 .modal__content img { width: 100%; max-height: 85vh; object-fit: contain; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Formulaire d’avis (dans la modale) ---------- */
+.form-avis { max-width: 560px; margin: 0 auto; background: var(--surface); border: 1px solid var(--ligne); border-radius: 4px; padding: 40px 36px; display: flex; flex-direction: column; gap: 20px; }
+.form-avis .display { margin-bottom: 8px; }
+.form-avis__ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-avis__champ { display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.form-avis input[type="text"], .form-avis select, .form-avis textarea {
+  width: 100%; background: var(--noir); color: var(--texte); border: 1px solid var(--ligne); border-radius: 3px;
+  padding: 12px 14px; font: inherit; font-size: 16px; transition: border-color .2s ease;
+}
+.form-avis input:focus, .form-avis select:focus, .form-avis textarea:focus { outline: none; border-color: var(--bleu-clair); }
+.form-avis textarea { resize: vertical; font-family: var(--f-quote); font-style: italic; font-size: 22px; line-height: 1.2; }
+.form-avis__note legend { margin-bottom: 8px; padding: 0; }
+.etoiles { display: flex; gap: 4px; }
+.etoiles label { cursor: pointer; font-size: 34px; line-height: 1; color: var(--ligne); transition: color .15s ease, transform .15s ease; }
+.etoiles label.is-on { color: var(--jaune); }
+.etoiles label:hover { transform: scale(1.12); }
+.etoiles input { position: absolute; opacity: 0; pointer-events: none; }
+.etoiles label:has(input:focus-visible) { outline: 2px solid var(--bleu-clair); outline-offset: 2px; }
+.form-avis__compteur { align-self: flex-end; font-size: 13px; }
+.form-avis__miel { position: absolute; left: -9999px; }
+.form-avis__erreur { color: #F09595; font-size: 15px; min-height: 1.4em; margin: -8px 0; }
+.form-avis__bas { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.form-avis__info { font-size: 14px; color: var(--texte-2); max-width: 240px; }
+.form-avis .btn:disabled { opacity: .6; cursor: wait; }
+.form-avis__merci { font-size: clamp(26px, 2.6vw, 34px); }
+@media (max-width: 560px) {
+  .form-avis { padding: 32px 22px; }
+  .form-avis__ligne { grid-template-columns: 1fr; }
+}
+
 .modal__placeholder { aspect-ratio: 16 / 9; display: grid; place-items: center; border: 1px solid var(--ligne); background: var(--surface); text-align: center; padding: 24px; }
 
 /* ---------- Apparition au scroll ---------- */

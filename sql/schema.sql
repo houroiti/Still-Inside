@@ -37,3 +37,21 @@ CREATE TABLE admins (
   identifiant VARCHAR(50) NOT NULL UNIQUE,
   mot_de_passe VARCHAR(255) NOT NULL
 );
+
+-- Les avis laissés sur le site (publiés seulement une fois validés dans le back-office)
+CREATE TABLE avis (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  prenom VARCHAR(30) NOT NULL,
+  profil ENUM('joueur', 'testeur', 'etudiant') NOT NULL,
+  note TINYINT UNSIGNED NOT NULL,
+  message VARCHAR(200) NOT NULL,
+  statut ENUM('en_attente', 'valide', 'refuse') NOT NULL DEFAULT 'en_attente',
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_statut (statut, cree_le)
+);
+
+-- Avis de départ (à remplacer par les vrais retours après les tests sur la borne)
+INSERT INTO avis (prenom, profil, note, message, statut) VALUES
+  ('Nathan', 'joueur',   4, 'La poursuite à 140 BPM, c’est trop intense.', 'valide'),
+  ('Inès',   'etudiant', 5, 'Un savon qui couine à contretemps. Génial et stressant.', 'valide'),
+  ('Lucas',  'testeur',  4, 'J’ai lâché le joystick quand la porte a claqué.', 'valide');
